@@ -1,142 +1,146 @@
--- ===============================================
--- Database: universe
--- This script creates all tables and sample data
--- ===============================================
-
--- Drop database if it exists
+-- =========================================
+-- Drop and Create Database
+-- =========================================
 DROP DATABASE IF EXISTS universe;
-
--- Create the database
 CREATE DATABASE universe;
-
--- Connect to the database
 \c universe;
 
--- ===============================================
--- Table: galaxy
--- ===============================================
+-- =========================================
+-- GALAXY TABLE
+-- =========================================
 CREATE TABLE galaxy (
-    galaxy_id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
-    galaxy_type VARCHAR(30) NOT NULL,
-    num_stars INT,
-    distance_from_earth NUMERIC,
-    has_life BOOLEAN DEFAULT FALSE
+  galaxy_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  galaxy_type VARCHAR(30) NOT NULL,
+  distance_from_earth NUMERIC,
+  age_in_millions_of_years INT,
+  has_life BOOLEAN NOT NULL
 );
 
--- Sample data for galaxy
-INSERT INTO galaxy (name, galaxy_type, num_stars, distance_from_earth, has_life)
-VALUES 
-('Milky Way', 'Spiral', 250000000000, 0, TRUE),
-('Andromeda', 'Spiral', 1000000000000, 2537000, FALSE),
-('Sombrero', 'Elliptical', 80000000000, 31000000, FALSE),
-('Whirlpool', 'Spiral', 100000000000, 23000000, FALSE),
-('Triangulum', 'Spiral', 40000000000, 3000000, FALSE),
-('Messier 81', 'Spiral', 250000000000, 12000000, FALSE);
-
--- ===============================================
--- Table: star
--- ===============================================
+-- =========================================
+-- STAR TABLE
+-- =========================================
 CREATE TABLE star (
-    star_id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
-    galaxy_id INT REFERENCES galaxy(galaxy_id),
-    mass NUMERIC NOT NULL,
-    radius NUMERIC,
-    is_supernova BOOLEAN DEFAULT FALSE
+  star_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  galaxy_id INT NOT NULL REFERENCES galaxy(galaxy_id),
+  mass NUMERIC,
+  age_in_millions_of_years INT,
+  is_spherical BOOLEAN NOT NULL
 );
 
--- Sample data for star
-INSERT INTO star (name, galaxy_id, mass, radius, is_supernova)
-VALUES
-('Sun', 1, 1.0, 696340, FALSE),
-('Proxima Centauri', 1, 0.123, 100800, FALSE),
-('Sirius', 1, 2.02, 1189640, FALSE),
-('Betelgeuse', 1, 11.6, 617100000, TRUE),
-('Rigel', 1, 21.0, 78400000, FALSE),
-('Vega', 1, 2.135, 2036000, FALSE);
-
--- ===============================================
--- Table: planet
--- ===============================================
+-- =========================================
+-- PLANET TABLE
+-- =========================================
 CREATE TABLE planet (
-    planet_id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
-    star_id INT REFERENCES star(star_id),
-    mass NUMERIC NOT NULL,
-    radius NUMERIC,
-    has_life BOOLEAN DEFAULT FALSE,
-    age_in_millions_of_years INT
+  planet_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  star_id INT NOT NULL REFERENCES star(star_id),
+  diameter INT,
+  age_in_millions_of_years INT,
+  has_life BOOLEAN NOT NULL
 );
 
--- Sample data for planet
-INSERT INTO planet (name, star_id, mass, radius, has_life, age_in_millions_of_years)
-VALUES
-('Mercury', 1, 0.055, 2439, FALSE, 4500),
-('Venus', 1, 0.815, 6051, FALSE, 4500),
-('Earth', 1, 1.0, 6371, TRUE, 4500),
-('Mars', 1, 0.107, 3389, FALSE, 4500),
-('Jupiter', 1, 317.8, 69911, FALSE, 4500),
-('Saturn', 1, 95.2, 58232, FALSE, 4500),
-('Uranus', 1, 14.5, 25362, FALSE, 4500),
-('Neptune', 1, 17.1, 24622, FALSE, 4500),
-('Kepler-22b', 2, 2.4, 12000, FALSE, 6000),
-('Proxima b', 2, 1.27, 7000, FALSE, 4500),
-('HD 209458 b', 2, 220, 80000, FALSE, 5000),
-('Gliese 667 Cc', 2, 4.5, 10000, FALSE, 5500);
-
--- ===============================================
--- Table: moon
--- ===============================================
+-- =========================================
+-- MOON TABLE
+-- =========================================
 CREATE TABLE moon (
-    moon_id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
-    planet_id INT REFERENCES planet(planet_id),
-    radius NUMERIC NOT NULL,
-    has_life BOOLEAN DEFAULT FALSE,
-    orbit_period_days NUMERIC
+  moon_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  planet_id INT NOT NULL REFERENCES planet(planet_id),
+  diameter INT,
+  age_in_millions_of_years INT,
+  is_spherical BOOLEAN NOT NULL
 );
 
--- Sample data for moon
-INSERT INTO moon (name, planet_id, radius, has_life, orbit_period_days)
-VALUES
-('Moon', 3, 1737, FALSE, 27.3),
-('Phobos', 4, 11.3, FALSE, 0.3),
-('Deimos', 4, 6.2, FALSE, 1.3),
-('Europa', 5, 1560, FALSE, 3.55),
-('Ganymede', 5, 2631, FALSE, 7.15),
-('Callisto', 5, 2410, FALSE, 16.69),
-('Io', 5, 1821, FALSE, 1.77),
-('Titan', 6, 2575, FALSE, 15.95),
-('Enceladus', 6, 252, FALSE, 1.37),
-('Triton', 8, 1353, FALSE, -5.88),
-('Charon', 8, 606, FALSE, 6.4),
-('Miranda', 7, 235, FALSE, 1.41),
-('Oberon', 7, 761, FALSE, 13.46),
-('Umbriel', 7, 584, FALSE, 4.14),
-('Titania', 7, 788, FALSE, 8.7),
-('Rhea', 6, 764, FALSE, 4.52),
-('Dione', 6, 561, FALSE, 2.74),
-('Iapetus', 6, 734, FALSE, 79.33),
-('Mimas', 6, 198, FALSE, 0.94),
-('Hyperion', 6, 135, FALSE, 21.28);
-
--- ===============================================
--- Table: comet (extra table to reach 5+ tables)
--- ===============================================
-CREATE TABLE comet (
-    comet_id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
-    tail_length_km NUMERIC,
-    orbit_period_years NUMERIC,
-    discovered_by VARCHAR(50)
+-- =========================================
+-- ASTEROID TABLE (5th table requirement)
+-- =========================================
+CREATE TABLE asteroid (
+  asteroid_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  diameter INT,
+  is_spherical BOOLEAN NOT NULL
 );
 
--- Sample data for comet
-INSERT INTO comet (name, tail_length_km, orbit_period_years, discovered_by)
+-- =========================================
+-- INSERT GALAXIES (6 required)
+-- =========================================
+INSERT INTO galaxy (name, description, galaxy_type, distance_from_earth, age_in_millions_of_years, has_life)
 VALUES
-('Halley', 24, 75.3, 'Edmond Halley'),
-('Encke', 16, 3.3, 'Pierre Méchain'),
-('Hale-Bopp', 40, 253.0, 'Alan Hale & Thomas Bopp'),
-('Hyakutake', 25, 70.5, 'Yuji Hyakutake'),
-('Tempel 1', 15, 5.5, 'Deep Impact Team');
+('Milky Way', 'Our home galaxy', 'Spiral', 0, 13600, TRUE),
+('Andromeda', 'Nearest major galaxy', 'Spiral', 2537000, 10000, FALSE),
+('Triangulum', 'Small spiral galaxy', 'Spiral', 3000000, 12000, FALSE),
+('Sombrero', 'Bright nucleus galaxy', 'Elliptical', 29000000, 12000, FALSE),
+('Whirlpool', 'Interacting grand-design galaxy', 'Spiral', 23000000, 13000, FALSE),
+('Messier 81', 'Large spiral galaxy', 'Spiral', 12000000, 14000, FALSE);
+
+-- =========================================
+-- INSERT STARS (6 required)
+-- =========================================
+INSERT INTO star (name, description, galaxy_id, mass, age_in_millions_of_years, is_spherical)
+VALUES
+('Sun', 'Star of the Solar System', 1, 1.0, 4600, TRUE),
+('Sirius', 'Brightest star in the night sky', 1, 2.0, 242, TRUE),
+('Proxima Centauri', 'Closest known star to the Sun', 1, 0.123, 4500, TRUE),
+('Rigel', 'Blue supergiant star', 2, 21.0, 8000, TRUE),
+('Betelgeuse', 'Red supergiant star', 3, 20.0, 10000, TRUE),
+('Alpha Centauri A', 'Part of Alpha Centauri system', 1, 1.1, 5000, TRUE);
+
+-- =========================================
+-- INSERT PLANETS (12 required)
+-- =========================================
+INSERT INTO planet (name, description, star_id, diameter, age_in_millions_of_years, has_life)
+VALUES
+('Mercury', 'Closest planet to the Sun', 1, 4879, 4500, FALSE),
+('Venus', 'Second planet from the Sun', 1, 12104, 4500, FALSE),
+('Earth', 'Our home planet', 1, 12742, 4500, TRUE),
+('Mars', 'The red planet', 1, 6779, 4500, FALSE),
+('Jupiter', 'Largest planet in the Solar System', 1, 139820, 4500, FALSE),
+('Saturn', 'Planet with prominent ring system', 1, 116460, 4500, FALSE),
+('Uranus', 'Ice giant planet', 1, 50724, 4500, FALSE),
+('Neptune', 'Farthest known planet from the Sun', 1, 49244, 4500, FALSE),
+('Proxima b', 'Exoplanet orbiting Proxima Centauri', 3, 13000, 4800, FALSE),
+('Rigel b', 'Hypothetical planet orbiting Rigel', 4, 15000, 3000, FALSE),
+('Betelgeuse b', 'Hypothetical planet orbiting Betelgeuse', 5, 20000, 5000, FALSE),
+('Alpha Centauri Bb', 'Exoplanet candidate', 6, 11000, 6000, FALSE);
+
+-- =========================================
+-- INSERT MOONS (20 required)
+-- =========================================
+INSERT INTO moon (name, description, planet_id, diameter, age_in_millions_of_years, is_spherical)
+VALUES
+('Moon', 'Earth natural satellite', 3, 3474, 4500, TRUE),
+('Phobos', 'Moon of Mars', 4, 22, 4500, FALSE),
+('Deimos', 'Second moon of Mars', 4, 12, 4500, FALSE),
+('Io', 'Volcanic moon of Jupiter', 5, 3643, 4500, TRUE),
+('Europa', 'Icy moon of Jupiter', 5, 3122, 4500, TRUE),
+('Ganymede', 'Largest moon of Jupiter', 5, 5262, 4500, TRUE),
+('Callisto', 'Outer moon of Jupiter', 5, 4820, 4500, TRUE),
+('Titan', 'Largest moon of Saturn', 6, 5150, 4500, TRUE),
+('Rhea', 'Moon of Saturn', 6, 1528, 4500, TRUE),
+('Iapetus', 'Two-toned moon of Saturn', 6, 1469, 4500, TRUE),
+('Dione', 'Moon of Saturn', 6, 1123, 4500, TRUE),
+('Tethys', 'Another moon of Saturn', 6, 1060, 4500, TRUE),
+('Enceladus', 'Ice-covered moon of Saturn', 6, 504, 4500, TRUE),
+('Mimas', 'Small moon of Saturn', 6, 396, 4500, TRUE),
+('Miranda', 'Moon of Uranus', 7, 471, 4500, TRUE),
+('Ariel', 'Bright moon of Uranus', 7, 1158, 4500, TRUE),
+('Umbriel', 'Dark moon of Uranus', 7, 1169, 4500, TRUE),
+('Triton', 'Largest moon of Neptune', 8, 2706, 4500, TRUE),
+('Nereid', 'Outer moon of Neptune', 8, 340, 4500, FALSE),
+('Charon', 'Large moon of Pluto-like planet', 9, 1212, 4500, TRUE);
+
+-- =========================================
+-- INSERT ASTEROIDS (Minimum 3 rows required)
+-- =========================================
+INSERT INTO asteroid (name, description, diameter, is_spherical)
+VALUES
+('Ceres', 'Largest asteroid in the belt', 946, TRUE),
+('Vesta', 'Second-largest asteroid', 525, TRUE),
+('Pallas', 'Third-largest asteroid', 512, TRUE);
